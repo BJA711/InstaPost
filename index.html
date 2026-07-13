@@ -3,110 +3,119 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minimalist Quote Generator</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500&display=swap" rel="stylesheet">
-    
+    <title>instaPost Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
-        :root {
-            --bg-color: #0a0a0a;
-            --panel-bg: #141414;
-            --accent-color: #ffffff;
-            --text-muted: #8c8c8c;
-            --border-color: #262626;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Sora', sans-serif;
-        }
-
         body {
-            background-color: var(--bg-color);
-            color: var(--accent-color);
-            min-height: 100vh;
+            background: #0a0a0a;
+            color: #fff;
+            font-family: 'Sora', sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
             padding: 20px;
+            margin: 0;
         }
-
-        .container {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-            width: 100%;
-            max-width: 500px;
-            align-items: center;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 8px;
-        }
-
-        header h1 {
-            font-size: 1.5rem;
-            font-weight: 500;
-            letter-spacing: -0.5px;
-        }
-
-        header p {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-
-        /* 1:1 Preview Canvas Container */
-        .preview-box {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 1 / 1;
-            background-color: #000000;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        /* The actual 1080x1080 Instagram Post Layout Container */
+        #instaPost {
+            width: 1080px;
+            height: 1080px;
+            background: #000;
             display: flex;
             align-items: center;
             justify-content: center;
-        }
-
-        /* Hidden standard canvas used for high-res exporting */
-        #exportCanvas {
-            display: none;
-        }
-
-        /* Interactive Preview Area styled exactly like output */
-        .preview-text-container {
-            width: 100%;
-            height: 100%;
-            padding: 10%; /* 108px equivalent at 1080px */
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            padding: 100px;
             box-sizing: border-box;
+            /* Scale down visually on screens so it fits the browser window nicely */
+            transform: scale(0.35);
+            transform-origin: top center;
+            margin-bottom: -650px; 
         }
-
-        .preview-text {
-            color: #ffffff;
+        #postText {
+            width: 100%;
             text-align: justify;
             text-justify: inter-word;
             white-space: pre-wrap;
-            word-wrap: break-word;
-            width: 100%;
             line-height: 1.6;
-            font-weight: 400;
-            font-size: 24px; /* Default starting size, dynamically scaled */
+            font-size: 60px; /* Base size for short quotes */
         }
-
-        /* Control Panel */
         .controls {
             width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        textarea {
+            width: 100%;
+            height: 80px;
+            background: #111;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 10px;
+            border-radius: 6px;
+            resize: none;
+        }
+        button {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="instaPost">
+        <div id="postText">I have a flat stomach, Yeah. but the *I* is silent.</div>
+    </div>
+
+    <div class="controls">
+        <textarea id="textInput" placeholder="Type quote here...">I have a flat stomach, Yeah. but the *I* is silent.</textarea>
+        <button id="downloadBtn">Download Image</button>
+    </div>
+
+    <script>
+        const textInput = document.getElementById('textInput');
+        const postText = document.getElementById('postText');
+        const instaPost = document.getElementById('instaPost');
+
+        function updatePost() {
+            postText.textContent = textInput.value;
+            
+            // Auto-scaling system: reduces text size if it starts filling up too much vertical space
+            let fontSize = 60; 
+            postText.style.fontSize = fontSize + 'px';
+            
+            while (instaPost.scrollHeight > 1080 && fontSize > 16) {
+                fontSize -= 2;
+                postText.style.fontSize = fontSize + 'px';
+            }
+        }
+
+        textInput.addEventListener('input', updatePost);
+        window.addEventListener('load', updatePost);
+
+        // Uses html2canvas to capture the exact layout elements on the page perfectly
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            html2canvas(instaPost, {
+                width: 1080,
+                height: 1080,
+                scale: 1 // Ensures crisp 1:1 asset exports
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'instaPost-' + Date.now() + '.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        });
+    </script>
+</body>
+</html>
             background-color: var(--panel-bg);
             border: 1px solid var(--border-color);
             border-radius: 14px;
