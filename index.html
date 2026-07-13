@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quote Image Generator</title>
+
+<!-- Rare but elegant font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#111;
+    font-family:'Manrope',sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:30px;
+    color:white;
+}
+
+.controls{
+    width:100%;
+    max-width:600px;
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+    margin-bottom:30px;
+}
+
+textarea{
+    width:100%;
+    min-height:140px;
+    padding:20px;
+    border:none;
+    outline:none;
+    border-radius:16px;
+    background:#1b1b1b;
+    color:white;
+    font-size:18px;
+    resize:none;
+    font-family:'Manrope',sans-serif;
+}
+
+button{
+    padding:16px;
+    border:none;
+    border-radius:14px;
+    background:white;
+    color:black;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+#canvasContainer{
+    width:500px;
+    height:500px;
+    aspect-ratio:1/1;
+}
+
+canvas{
+    width:100%;
+    height:100%;
+    border-radius:6px;
+}
+</style>
+</head>
+<body>
+
+<div class="controls">
+    <textarea id="textInput"
+    placeholder="Type your thought here...">I have a flat stomach, Yeah. but the *I* is silent.</textarea>
+
+    <button onclick="generateImage()">Generate Image</button>
+    <button onclick="downloadImage()">Download PNG</button>
+</div>
+
+<div id="canvasContainer">
+    <canvas id="quoteCanvas" width="1080" height="1080"></canvas>
+</div>
+
+<script>
+const canvas = document.getElementById("quoteCanvas");
+const ctx = canvas.getContext("2d");
+
+function wrapText(text, x, y, maxWidth, lineHeight) {
+    const words = text.split(" ");
+    let line = "";
+
+    for(let n = 0; n < words.length; n++) {
+        let testLine = line + words[n] + " ";
+        let metrics = ctx.measureText(testLine);
+        let testWidth = metrics.width;
+
+        if(testWidth > maxWidth && n > 0) {
+            ctx.fillText(line, x, y);
+            line = words[n] + " ";
+            y += lineHeight;
+        } else {
+            line = testLine;
+        }
+    }
+
+    ctx.fillText(line, x, y);
+}
+
+function generateImage() {
+    const text = document.getElementById("textInput").value;
+
+    // Background
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Typography
+    ctx.fillStyle = "#fff";
+    ctx.font = "600 62px Manrope";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+
+    const x = 120;
+    const y = canvas.height / 2 - 50;
+
+    wrapText(text, x, y, 840, 90);
+}
+
+function downloadImage() {
+    const link = document.createElement("a");
+    link.download = "instagram-post.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+}
+
+generateImage();
+</script>
+
+</body>
+</html>
